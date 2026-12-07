@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050304">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Sophia: una historia escrita por el destino. Una experiencia cinematográfica de amor.">
+  <meta property="og:title" content="Sophia — Una historia escrita por el destino">
+  <meta property="og:description" content="Hay historias que no se buscan. Se abren paso entre la oscuridad y, cuando menos lo esperas, ya forman parte de ti.">
+  <meta property="og:type" content="website">
+  <title>Sophia — Una historia escrita por el destino</title>
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <link rel="preload" href="assets/fonts/cormorant-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/hands.webp" as="image">
+  <link rel="preload" href="assets/rose-hero.webp" as="image">
+  <link rel="preload" href="assets/rose-bud.webp" as="image">
+  <link rel="preload" href="assets/rose-veil.webp" as="image">
+
+  <link rel="stylesheet" href="css/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <noscript>
+    <style>
+      .scene, .topbar, .backdrop, .hands-stage, .ambient, .page-shade,
+      .grain, .vignette, .veil, .flash, .skip-link, .scroll-cue { display: none !important; }
+      .no-js-message { display: grid !important; }
+    </style>
+  </noscript>
+</head>
+<body class="is-locked" data-scene="intro">
+  <a class="skip-link" href="#scene-proposal">Ir directo a la pregunta final</a>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Paisajes de fondo: se funden entre sí durante las transiciones -->
+  <div class="backdrop" id="backdrop" aria-hidden="true">
+    <div class="bd bd--intro is-on" data-bd="intro">
+      <div class="intro-halo"></div>
+    </div>
+
+    <div class="bd bd--fate" data-bd="fate">
+      <div class="fate-haze"></div>
+    </div>
+
+    <div class="bd bd--ch1" data-bd="ch1">
+      <div class="bd__image bd__image--ch1"></div>
+      <div class="bd__wash bd__wash--ch1"></div>
+      <div class="bd__rose-glow"></div>
+    </div>
+
+    <div class="bd bd--ch2" data-bd="ch2">
+      <div class="bd__image bd__image--ch2"></div>
+      <div class="bd__wash bd__wash--ch2"></div>
+      <div class="bd__breath"></div>
+    </div>
+
+    <div class="bd bd--ch3" data-bd="ch3">
+      <div class="bd__image bd__image--ch3"></div>
+      <div class="bd__wash bd__wash--ch3"></div>
+      <div class="bd__beam"></div>
+    </div>
+
+    <div class="bd bd--threshold" data-bd="threshold">
+      <div class="bloom">
+        <div class="bloom__halo"></div>
+        <img class="bloom__bud" src="assets/rose-bud.webp" width="1000" height="1500" alt="" loading="lazy">
+        <img class="bloom__rose" src="assets/rose-hero.webp" width="1080" height="1440" alt="" loading="lazy">
+        <span class="bloom__petal bloom__petal--1"></span>
+        <span class="bloom__petal bloom__petal--2"></span>
+        <span class="bloom__petal bloom__petal--3"></span>
+        <span class="bloom__petal bloom__petal--4"></span>
+      </div>
+      <div class="bd__wash bd__wash--threshold"></div>
+    </div>
+
+    <div class="bd bd--proposal" data-bd="proposal">
+      <div class="bd__image bd__image--proposal"></div>
+      <div class="bd__wash bd__wash--proposal"></div>
+      <div class="proposal-orbit">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="bd bd--yes" data-bd="yes">
+      <div class="bd__image bd__image--yes"></div>
+      <div class="yes-light"></div>
+      <div class="bd__wash bd__wash--yes"></div>
+    </div>
+
+    <div class="bd bd--no" data-bd="no">
+      <div class="no-light"></div>
+      <div class="bd__wash bd__wash--no"></div>
+    </div>
+  </div>
+
+  <!-- Manos de luz: dos mitades de la misma fotografía, acercándose -->
+  <div class="hands-stage" id="hands-stage" aria-hidden="true">
+    <div class="hand-layer hand-layer--left" id="hand-left">
+      <div class="hand-photo"></div>
+    </div>
+    <div class="hand-layer hand-layer--right" id="hand-right">
+      <div class="hand-photo"></div>
+    </div>
+    <canvas class="hands-canvas" id="hands-canvas"></canvas>
+    <div class="hands-core" id="hands-core"></div>
+    <div class="hands-vignette"></div>
+  </div>
+
+  <canvas class="ambient" id="ambient" aria-hidden="true"></canvas>
+  <div class="page-shade" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand" aria-hidden="true"><span class="brand__letter">S</span><span class="brand__dot">·</span></div>
+
+    <div class="chapters" id="chapters" aria-label="Progreso de la historia" hidden>
+      <span class="chapters__label" id="chapters-label">Capítulo I de III</span>
+      <span class="chapters__track" aria-hidden="true">
+        <span class="chapters__dot is-current" data-dot="1"></span>
+        <span class="chapters__dot" data-dot="2"></span>
+        <span class="chapters__dot" data-dot="3"></span>
+      </span>
+    </div>
+
+    <button class="sound" id="sound-toggle" type="button" aria-pressed="false" aria-label="Sonido: activar la música">
+      <span class="sound__waves" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <svg class="sound__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4.5 9.2v5.6h3.2l4 3.1V6.1l-4 3.1H4.5Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+        <path class="sound__on" d="M14.8 8.6a4.6 4.6 0 0 1 0 6.8M17.4 6a8.4 8.4 0 0 1 0 12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+        <path class="sound__off" d="m15.5 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+      </svg>
+      <span class="sound__label">Música</span>
+    </button>
+  </header>
+
+  <div class="scroll-cue" id="scroll-cue" aria-hidden="true">
+    <span>Desliza para leer</span>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v13m-5-5 5 5 5-5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <main id="experience">
+    <!-- ---------------------------------------------------------------- -->
+    <!-- INICIO -->
+    <!-- ---------------------------------------------------------------- -->
+    <section class="scene scene--intro is-active" id="scene-intro" aria-labelledby="intro-title">
+      <div class="intro">
+        <div class="intro__light" aria-hidden="true"></div>
+        <div class="intro__content">
+          <p class="eyebrow reveal" style="--d:.2s">Una historia escrita por el destino</p>
+          <img class="intro__rose-line reveal" style="--d:.45s" src="assets/rose-line.svg" width="260" height="340" alt="">
+          <h1 class="intro__title reveal" id="intro-title" style="--d:.65s">Sophia</h1>
+          <p class="intro__subtitle reveal" style="--d:.95s">Hay historias que no se buscan.<br>Se abren paso entre la oscuridad y, cuando menos lo esperas, ya forman parte de ti.</p>
+
+          <div class="intro__actions reveal" style="--d:1.35s">
+            <button class="btn btn--primary btn--start" id="start-sound" type="button">
+              <span>Comenzar la historia</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="btn-text" id="start-silent" type="button">Entrar en silencio</button>
+          </div>
+
+          <p class="intro__note reveal" style="--d:1.6s"><span>Se recomienda usar audífonos</span><span class="intro__note-dot">·</span><span>No hay prisa</span></p>
+        </div>
+        <p class="intro__signature" aria-hidden="true">Para ti, que llegaste sin avisar.</p>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <!-- EL DESTINO -->
+    <!-- ---------------------------------------------------------------- -->
+    <section class="scene scene--fate" id="scene-fate" aria-labelledby="fate-quote">
+      <div class="fate">
+        <div class="fate__copy">
+          <p class="eyebrow fate__eyebrow reveal" style="--d:.3s">El destino</p>
+          <blockquote class="fate__quote" id="fate-quote">
+            <span class="fate__line" style="--d:.9s">Hay encuentros que no hacen ruido.</span>
+            <span class="fate__line" style="--d:1.5s">Llegan en silencio, y aun así</span>
+            <span class="fate__line" style="--d:2.1s">cambian el lugar de todas las cosas.</span>
+          </blockquote>
+          <p class="fate__whisper" style="--d:3.1s">Como si el universo hubiera estado esperando este instante para empezar a escribir.</p>
+        </div>
+        <p class="fate__cue" aria-hidden="true">No dejes de mirar</p>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <!-- CAPÍTULO I -->
+    <!-- ---------------------------------------------------------------- -->
+    <section class="scene scene--chapter scene--ch1" id="scene-ch1" aria-labelledby="ch1-title" inert>
+      <div class="chapter">
+        <p class="chapter__numeral" aria-hidden="true">I</p>
+        <div class="chapter__content">
+          <p class="eyebrow reveal" style="--d:.15s">Capítulo I</p>
+          <h2 class="chapter__title reveal" id="ch1-title" style="--d:.3s" tabindex="-1">El principio de <em>algo eterno</em></h2>
+          <div class="ornament reveal" style="--d:.55s" aria-hidden="true">
+            <span></span>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3c3.6 0 6.3 2.5 6.3 5.7 0 2.2-1.3 3.7-3.1 4.2 2.3 1.2 3.2 3.3 2.1 5.1-1.1 1.8-3.4 2.2-5.3 1.3" stroke="currentColor" stroke-width=".8"/><path d="M12 3C8.4 3 5.7 5.5 5.7 8.7c0 2.2 1.3 3.7 3.1 4.2-2.3 1.2-3.2 3.3-2.1 5.1 1.1 1.8 3.4 2.2 5.3 1.3" stroke="currentColor" stroke-width=".8"/><path d="M12 3c-1.8 1.6-2.7 3.4-2.7 5.3 0 2.3 1.2 4 2.7 5.1 1.5-1.1 2.7-2.8 2.7-5.1C14.7 6.4 13.8 4.6 12 3Z" stroke="currentColor" stroke-width=".8"/></svg>
+            <span></span>
+          </div>
+
+          <div class="prose">
+            <p class="reveal" style="--d:1s">No sé en qué momento dejaste de ser un nombre para convertirte en una costumbre del corazón. Sé que llegaste sin hacer ruido, y que desde entonces hay horas que tienen la forma exacta de tu voz.</p>
+            <p class="reveal" style="--d:2.15s">Me sorprende la naturalidad con la que ocupas los espacios que nadie había tocado: la pausa antes de dormir, la canción que se queda, la risa que aparece sin pedir permiso. No te pedí que te quedaras. Te quedaste, y yo aprendí a agradecerle al azar.</p>
+            <p class="reveal" style="--d:3.3s">Hay personas que pasan como una estación; tú te volviste un sitio al que siempre quiero volver. Aún no sé cómo nombrar lo que siento, pero sé reconocerlo: se parece a ti.</p>
+            <p class="prose__closing reveal" style="--d:4.3s"><em>Y entonces entendí que algunas historias no se eligen. Se reconocen.</em></p>
+          </div>
+
+          <div class="chapter__actions reveal" style="--d:5.1s">
+            <button class="btn btn--ghost" type="button" data-next="ch2">
+              <span>Continuar</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <p class="chapter__hint">Tómate tu tiempo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <!-- CAPÍTULO II -->
+    <!-- ---------------------------------------------------------------- -->
+    <section class="scene scene--chapter scene--ch2" id="scene-ch2" aria-labelledby="ch2-title" inert>
+      <div class="chapter chapter--left">
+        <p class="chapter__numeral" aria-hidden="true">II</p>
+        <div class="chapter__content">
+          <p class="eyebrow reveal" style="--d:.15s">Capítulo II</p>
+          <h2 class="chapter__title reveal" id="ch2-title" style="--d:.3s" tabindex="-1">Lo que <em>despiertas en mí</em></h2>
+          <div class="ornament reveal" style="--d:.55s" aria-hidden="true">
+            <span></span>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3c3.6 0 6.3 2.5 6.3 5.7 0 2.2-1.3 3.7-3.1 4.2 2.3 1.2 3.2 3.3 2.1 5.1-1.1 1.8-3.4 2.2-5.3 1.3" stroke="currentColor" stroke-width=".8"/><path d="M12 3C8.4 3 5.7 5.5 5.7 8.7c0 2.2 1.3 3.7 3.1 4.2-2.3 1.2-3.2 3.3-2.1 5.1 1.1 1.8 3.4 2.2 5.3 1.3" stroke="currentColor" stroke-width=".8"/><path d="M12 3c-1.8 1.6-2.7 3.4-2.7 5.3 0 2.3 1.2 4 2.7 5.1 1.5-1.1 2.7-2.8 2.7-5.1C14.7 6.4 13.8 4.6 12 3Z" stroke="currentColor" stroke-width=".8"/></svg>
+            <span></span>
+          </div>
+
+          <div class="prose">
+            <p class="reveal" style="--d:1s">Hay algo en ti que no se ve a simple vista y que yo no puedo dejar de mirar: la forma en que frunces el ceño antes de decir algo importante, tu risa que cambia de color según el día. Hay una inteligencia en tu delicadeza y una tormenta en tu calma; contigo el mundo adquiere capas que no sabía que tenía.</p>
+            <p class="reveal" style="--d:2.15s">Contigo lo mínimo se vuelve memorable: un mensaje a medianoche, una caminata sin destino, el silencio que no exige nada. No necesito grandes escenarios para querer quedarme; me basta un instante cotidiano para descubrir que lo ordinario, a tu lado, tiene pulso.</p>
+            <p class="reveal" style="--d:3.3s">Y sí: hay deseo. Una corriente que se enciende cuando estás cerca y que no quiero disimular. Pero antes que las ganas está el asombro; antes que el impulso, la admiración de saber que existes. Quiero conocerte entera, no solo la versión que el mundo tiene permiso de ver.</p>
+            <p class="prose__closing reveal" style="--d:4.3s"><em>Porque lo que despiertas no cabe en una palabra. Y no quiero que quepa.</em></p>
+          </div>
+
+          <div class="chapter__actions reveal" style="--d:5.1s">
+            <button class="btn btn--ghost" type="button" data-next="ch3">
+              <span>Continuar</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <p class="chapter__hint">Sin prisa. La historia te espera.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <!-- CAPÍTULO III -->
+    <!-- ---------------------------------------------------------------- -->
+    <section class="scene scene--chapter scene--ch3" id="scene-ch3" aria-labelledby="ch3-title" inert>
+      <div class="chapter">
+        <p class="chapter__numeral" aria-hidden="true">III</p>
+        <div class="chapter__content chapter__content--wide">
+          <p class="eyebrow reveal" style="--d:.15s">Capítulo III</p>
+          <h2 class="chapter__title reveal" id="ch3-title" style="--d:.3s" tabindex="-1">Si el destino<br><em>me dejara elegir</em></h2>
+          <div class="ornament reveal" style="--d:.55s" aria-hidden="true">
+            <span></span>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3c3.6 0 6.3 2.5 6.3 5.7 0 2.2-1.3 3.7-3.1 4.2 2.3 1.2 3.2 3.3 2.1 5.1-1.1 1.8-3.4 2.2-5.3 1.3" stroke="currentColor" stroke-width=".8"/><path d="M12 3C8.4 3 5.7 5.5 5.7 8.7c0 2.2 1.3 3.7 3.1 4.2-2.3 1.2-3.2 3.3-2.1 5.1 1.1 1.8 3.4 2.2 5.3 1.3" stroke="currentColor" stroke-width=".8"/><path d="M12 3c-1.8 1.6-2.7 3.4-2.7 5.3 0 2.3 1.2 4 2.7 5.1 1.5-1.1 2.7-2.8 2.7-5.1C14.7 6.4 13.8 4.6 12 3Z" stroke="currentColor" stroke-width=".8"/></svg>
+            <span></span>
+          </div>
+
+          <div class="fragments">
+            <p class="fragment reveal" style="--d:1s">No quiero una historia perfecta. Quiero una historia verdadera: la que se construye un martes cualquiera, la que aprende a pedir perdón, la que decide quedarse cuando sería más fácil huir.</p>
+            <p class="fragment reveal" style="--d:1.85s">Si el destino me dejara elegir, te elegiría en todas tus versiones: la que ríe sin medida, la que se guarda lo que siente, la que duda, la que se levanta. No para cambiarte. Para conocerte.</p>
+            <p class="fragment reveal" style="--d:2.7s">Quiero acompañarte: hacerte reír cuando el día pese, escucharte sin prisa, celebrar lo que te alegra y quedarme cerca cuando no sepas qué decir. Quiero ser un lugar al que puedas llegar sin tener que explicarte.</p>
+            <p class="fragment reveal" style="--d:3.55s">No te ofrezco una promesa que no pueda cumplir. Te ofrezco mi intención más honesta: construir recuerdos, cuidar lo que sembremos, elegirnos también en los días en que no sea fácil.</p>
+            <p class="fragment reveal" style="--d:4.4s">Porque elegirte no es un impulso que se me pasa. Es una decisión que quiero tomar cada mañana, con los ojos abiertos y el corazón tranquilo.</p>
+          </div>
+
+          <p class="prose__closing prose__closing--standalone reveal" style="--d:5.3s"><em>El destino nos acercó. Lo que viene después, quiero elegirlo contigo.</em></p>
+
+          <div class="chapter__actions reveal" style="--d:6.1s">
+            <button class="btn btn--ghost btn--important" type="button" data-next="threshold">
+              <span>Hay algo que quiero preguntarte</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <!-- EL MOMENTO ANTES DE LA PREGUNTA -->
+    <!-- ---------------------------------------------------------------- -->
+    <section class="scene scene--threshold" id="scene-threshold" aria-labelledby="threshold-title" inert>
+      <div class="threshold">
+        <p class="eyebrow reveal" style="--d:.35s">Antes de la pregunta</p>
+        <h2 class="threshold__title reveal" id="threshold-title" style="--d:.7s" tabindex="-1">No hay música<br><em>que alcance.</em></h2>
+        <div class="threshold__copy">
+          <p class="reveal" style="--d:2.1s">He imaginado muchas maneras de llegar hasta este momento. Ensayé palabras que sonaran a película, frases capaces de sostener todo lo que siento. Ninguna me pareció suficiente.</p>
+          <p class="reveal" style="--d:3.6s">Así que me quedo con lo más simple, con lo más verdadero: este instante, la luz de una rosa, y tú del otro lado de la pantalla.</p>
+        </div>
+        <button class="btn-text threshold__next reveal" id="threshold-next" type="button" style="--d:6s">Cuando quieras <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <!-- LA PREGUNTA -->
+    <!-- ---------------------------------------------------------------- -->
+    <section class="scene scene--proposal" id="scene-proposal" aria-labelledby="proposal-title" inert>
+      <div class="proposal">
+        <p class="eyebrow reveal" style="--d:.3s">La pregunta</p>
+        <h2 class="proposal__question reveal" id="proposal-title" style="--d:.7s" tabindex="-1"><span>Sophia,</span><em>¿quieres ser mi novia?</em></h2>
+        <p class="proposal__note reveal" style="--d:1.7s">No hay una respuesta que deba ser.<br>Solo la que nazca de ti.</p>
+
+        <div class="proposal__actions reveal" style="--d:2.6s">
+          <button class="btn btn--yes" id="answer-yes" type="button">
+            <span class="btn__heart" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 20.2c-6.3-3.9-9.2-7.3-9.2-11A4.7 4.7 0 0 1 12 6.7a4.7 4.7 0 0 1 9.2 2.5c0 3.7-2.9 7.1-9.2 11Z" fill="currentColor"/></svg>
+            </span>
+            <span>Sí, quiero</span>
+          </button>
+          <button class="btn btn--no" id="answer-no" type="button">No</button>
+        </div>
+
+        <p class="proposal__time reveal" style="--d:3.5s">Puedes tomarte tu tiempo. Esta página no se irá a ninguna parte.</p>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <!-- FINAL: SÍ -->
+    <!-- ---------------------------------------------------------------- -->
+    <section class="scene scene--yes" id="scene-yes" aria-labelledby="yes-title" inert>
+      <div class="yes">
+        <div class="yes__core" aria-hidden="true"></div>
+        <div class="yes__content">
+          <p class="eyebrow reveal" style="--d:.4s">Entonces sí</p>
+          <h2 class="yes__title reveal" id="yes-title" style="--d:1s" tabindex="-1">Que comience<br><em>nuestra historia</em>.</h2>
+          <div class="ornament reveal" style="--d:1.9s" aria-hidden="true">
+            <span></span>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3c3.6 0 6.3 2.5 6.3 5.7 0 2.2-1.3 3.7-3.1 4.2 2.3 1.2 3.2 3.3 2.1 5.1-1.1 1.8-3.4 2.2-5.3 1.3" stroke="currentColor" stroke-width=".8"/><path d="M12 3C8.4 3 5.7 5.5 5.7 8.7c0 2.2 1.3 3.7 3.1 4.2-2.3 1.2-3.2 3.3-2.1 5.1 1.1 1.8 3.4 2.2 5.3 1.3" stroke="currentColor" stroke-width=".8"/><path d="M12 3c-1.8 1.6-2.7 3.4-2.7 5.3 0 2.3 1.2 4 2.7 5.1 1.5-1.1 2.7-2.8 2.7-5.1C14.7 6.4 13.8 4.6 12 3Z" stroke="currentColor" stroke-width=".8"/></svg>
+            <span></span>
+          </div>
+
+          <p class="yes__copy reveal" style="--d:2.7s">No sé cuántos capítulos nos queden por escribir. Solo sé que quiero que este sea el primero de todos los que decidamos vivir: los luminosos, los difíciles, los que no quepan en una fotografía.</p>
+
+          <p class="yes__dedication reveal" style="--d:4.1s">Sophia, si alguna vez el mundo se vuelve demasiado ruidoso, vuelve a este lugar. Aquí siempre existirá este instante: tú, yo, y la certeza de habernos encontrado.</p>
+
+          <p class="yes__love reveal" style="--d:5.3s">Gracias por elegir esto conmigo.<br>Te quiero con calma, con vértigo y con todo el futuro por delante.</p>
+
+          <p class="yes__signature reveal" style="--d:6.3s">Siempre tuyo.</p>
+
+          <p class="yes__final reveal" style="--d:7s"><em>Y sin saberlo, el destino acababa de escribir su página favorita.</em></p>
+
+          <div class="yes__actions reveal" style="--d:7.8s">
+            <button class="btn btn--ghost" id="replay-yes" type="button">
+              <span>Volver a vivir la historia</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------------- -->
+    <!-- FINAL: NO -->
+    <!-- ---------------------------------------------------------------- -->
+    <section class="scene scene--no" id="scene-no" aria-labelledby="no-title" inert>
+      <div class="no">
+        <div class="no__content">
+          <p class="eyebrow reveal" style="--d:.4s">Gracias por leer</p>
+          <h2 class="no__title reveal" id="no-title" style="--d:.8s" tabindex="-1">Está bien.</h2>
+          <div class="ornament ornament--muted reveal" style="--d:1.4s" aria-hidden="true">
+            <span></span>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3c3.6 0 6.3 2.5 6.3 5.7 0 2.2-1.3 3.7-3.1 4.2 2.3 1.2 3.2 3.3 2.1 5.1-1.1 1.8-3.4 2.2-5.3 1.3" stroke="currentColor" stroke-width=".8"/><path d="M12 3C8.4 3 5.7 5.5 5.7 8.7c0 2.2 1.3 3.7 3.1 4.2-2.3 1.2-3.2 3.3-2.1 5.1 1.1 1.8 3.4 2.2 5.3 1.3" stroke="currentColor" stroke-width=".8"/><path d="M12 3c-1.8 1.6-2.7 3.4-2.7 5.3 0 2.3 1.2 4 2.7 5.1 1.5-1.1 2.7-2.8 2.7-5.1C14.7 6.4 13.8 4.6 12 3Z" stroke="currentColor" stroke-width=".8"/></svg>
+            <span></span>
+          </div>
+
+          <p class="no__copy reveal" style="--d:2s">Hay sentimientos que merecen tiempo, y lo más hermoso es que puedas escuchar los tuyos.</p>
+          <p class="no__copy no__copy--soft reveal" style="--d:3s">Nada de lo que escribí deja de ser cierto por una respuesta. Simplemente, ahora también incluye tu libertad. Gracias por llegar hasta aquí.</p>
+
+          <div class="no__actions reveal" style="--d:4.2s">
+            <button class="btn btn--ghost" id="back-to-question" type="button">
+              <span>Volver a la pregunta</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="btn-text" id="replay-no" type="button">Recorrer la historia de nuevo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="veil" id="veil" aria-hidden="true"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <p class="sr-only" id="live" aria-live="polite"></p>
+
+  <div class="no-js-message">
+    <p class="eyebrow">Sophia</p>
+    <h1>Una historia escrita por el destino</h1>
+    <p>Activa JavaScript para vivir esta historia como fue imaginada.</p>
+  </div>
+
+  <script src="js/hand-particles.js"></script>
+  <script src="js/score.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/hands.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
